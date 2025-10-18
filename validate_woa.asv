@@ -1,0 +1,45 @@
+clear;
+expname1 = "mixoyear3";
+read_output(expname1);
+expname2 = "nomixoyear3";
+read_output(expname2);
+z = eval(expname1 + "_zl");
+
+lon = 24;
+lat = 25;
+depth = ncread("woa/nitrate.nc", "depth");
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% NITRATE
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+no3fac = (1/10^6) * 1023.6;
+woano3 = ncread("woa/nitrate.nc", "n_mn");
+woano3 = permute(woano3(lon,lat,:), [3 1 2]);
+woano3 = woano3 * no3fac;
+
+woano3_se = ncread("woa/nitrate.nc", "n_se");
+
+cobaltpp = eval(expname1 + "_no3_raw");
+cobaltpp = mean(cobaltpp, 2);
+cobaltpp = cobaltpp * ppfac;
+
+cobaltppnomixo = eval(expname2 + "_no3_raw");
+cobaltppnomixo = mean(cobaltppnomixo, 2);
+cobaltppnomixo = cobaltppnomixo * ppfac;
+
+figure;
+ax = axes;
+semilogy(cobaltpp, z);
+hold on;
+semilogy(cobaltppnomixo, z);
+semilogy(uppbins(:,2), z(uppbins(:,1)), 'Color', [0.9290 0.6940 0.1250]);
+scatter(batspp(:,2), batspp(:,1), 0.5, [0.9290 0.6940 0.1250]);
+errorbar(uppbins(:,2), z(uppbins(:,1)), uppbins(:,3), "horizontal", 'Color', [0.9290 0.6940 0.1250]);
+hold off;
+legend("Cobalt (With Mixo)", "Cobalt (Without Mixo)", "BATS");
+title("Primary Production");
+ylabel("Depth (m)");
+xlabel("Primary Production (mgC/m^3/day)");
+set(ax ,'ydir','reverse');
+ylim([0 max(z)]);
